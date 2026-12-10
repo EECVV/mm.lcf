@@ -1,6 +1,137 @@
-# Merged Loon Rules (mm.lcf)
-# Updated: 2026-12-10 20:19:21 CST
-# Sources: 2/2 | Total Rules: 1
+# Loon Merged Configuration (mm.lcf)
+# Updated: 2026-12-10 20:26:14 CST
+# Sources: 2/2
+
+[General]
+ip-mode = v4-only
+ipv6-vif = off
+dns-server = system,223.5.5.5,223.6.6.6,119.29.29.29,114.114.114.114
+doh-server = https://dns.alidns.com/dns-query,https://sm2.doh.pub/dns-query
+doh3-server = h3://dns.alidns.com/dns-query
+doq-server = quic://dns.alidns.com:853
+wifi-access-http-port = 6154
+wifi-access-socks5-port = 6153
+allow-wifi-access = false
+mitm-on-wifi-access = false
+test-timeout = 5
+interface-mode = auto
+domain-reject-mode = DNS
+dns-reject-mode = LoopbackIP
+sni-sniffing = true
+disable-stun = true
+udp-fallback-mode = REJECT
+disconnect-on-policy-change = false
+internet-test-url = http://connectivitycheck.platform.hicloud.com/generate_204
+proxy-test-url = http://latency-test.skk.moe/endpoint
+resource-parser = https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-parser.loon.min.js
+geoip-url = https://geodata.kelee.one/Country-Masaiki.mmdb
+ipasn-url = https://geodata.kelee.one/GeoLite2-ASN-P3TERX.mmdb
+skip-proxy = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local,e.crashlynatics.com
+bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
+
+[Proxy]
+
+[Remote Proxy]
+
+[Remote Filter]
+Sub-ALL = NameRegex, FilterKey = "^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|好友|失联|总计|重置|重新|设置|(\b(USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\dG)))).*$"
+Sub-HK = NameRegex, FilterKey = "^(?=.*((?i)🇭🇰|香港|(\b(HK|HKG|Hong)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+Sub-MO = NameRegex, FilterKey = "^(?=.*((?i)🇲🇴|澳门|(\b(MO|MAC|Oman|Macau|Macao)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+Sub-TW = NameRegex, FilterKey = "^(?=.*((?i)🇹🇼|台湾|(\b(TW|TWN|Tai|Taiwan)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+Sub-JP = NameRegex, FilterKey = "^(?=.*((?i)🇯🇵|日本|川日|东京|大阪|泉日|埼玉|(\b(JP|JPN|Japan)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+Sub-KR = NameRegex, FilterKey = "^(?=.*((?i)🇰🇷|韩国|韓|首尔|(\b(KR|KOR|Korea)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+Sub-SG = NameRegex, FilterKey = "^(?=.*((?i)🇸🇬|新加坡|狮|(\b(SG|SGP|Singapore)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+Sub-US = NameRegex, FilterKey = "^(?=.*((?i)🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|(\b(US|USA|United States)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+Sub-RA = NameRegex, FilterKey = "^(?=.*(.))(?!.*((?i)🇭🇰|🇲🇴|🇹🇼|🇯🇵|🇰🇷|🇸🇬|🇺🇸|香港|澳门|台湾|日本|川日|东京|大阪|泉日|埼玉|韩国|韓|首尔|新加坡|狮|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|好友|失联|总计|重置|重新|设置|回国|校园|游戏|🎮|(\b(HK|HKG|Hong|MO|MAC|Oman|Macau|Macao|TW|TWN|Tai|Taiwan|JP|JPN|Japan|KR|KOR|Korea|SG|SGP|Singapore|US|USA|United States|America|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\dG)))).*$"
+
+[Proxy Group]
+手动选择 = select,DIRECT,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,Rare Areas,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/Select.png
+时延优选 = url-test,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/UrlTest.png
+故障转移 = fallback,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,interval = 60,max-timeout = 2000,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/Fallback.png
+负载均衡 = load-balance,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,interval = 60,max-timeout = 2000,algorithm = pcc,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/LoadBalance.png
+Global = select,Sub-ALL,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Flag/WorldMap.png
+Hong Kong = url-test,Sub-HK,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Flag/HongKong.png
+Macao = url-test,Sub-MO,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Flag/Macao.png
+Taiwan = url-test,Sub-TW,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Flag/Taiwan.png
+Japan = url-test,Sub-JP,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Flag/Japan.png
+South Korea = url-test,Sub-KR,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Flag/SouthKorea.png
+Singapore = url-test,Sub-SG,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Flag/Singapore.png
+United States = url-test,Sub-US,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Flag/UnitedStates.png
+Rare Areas = select,Sub-RA,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Flag/UnitedNations.png
+Apple = select,DIRECT,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Apple-02.png
+AI = select,Sub-JP,Sub-SG,Sub-US,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Anthropic.png
+TikTok = select,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/TikTok-02.png
+Telegram = select,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Telegram-01.png
+GitHub = select,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/GitHub-02.png
+Google = select,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Google.png
+Microsoft = select,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Microsoft.png
+Instagram = select,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Instagram-02.png
+X = select,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Twitter-02.png
+YouTube = select,Hong Kong,Macao,Taiwan,Japan,South Korea,Singapore,United States,img-url = https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/YouTube.png
+
+[Proxy Chain]
 
 [Rule]
 FINAL,故障转移
+
+[Remote Rule]
+https://rule.kelee.one/Loon/WeChat.lsr, policy=DIRECT, tag=WeChat, enabled=true
+https://rule.kelee.one/Loon/Apple.lsr, policy=Apple, tag=Apple, enabled=true
+https://kelee.one/Tool/Loon/Lsr/AI.lsr, policy=AI, tag=AI, enabled=true
+https://kelee.one/Tool/Loon/Lsr/TikTok.lsr, policy=TikTok, tag=TikTok, enabled=true
+https://rule.kelee.one/Loon/Telegram.lsr, policy=Telegram, tag=Telegram, enabled=true
+https://rule.kelee.one/Loon/GitHub.lsr, policy=GitHub, tag=GitHub, enabled=true
+https://rule.kelee.one/Loon/Google.lsr, policy=Google, tag=Google, enabled=true
+https://rule.kelee.one/Loon/Microsoft.lsr, policy=Microsoft, tag=Microsoft, enabled=true
+https://rule.kelee.one/Loon/Instagram.lsr, policy=Instagram, tag=Instagram, enabled=true
+https://rule.kelee.one/Loon/Twitter.lsr, policy=X, tag=X, enabled=true
+https://rule.kelee.one/Loon/YouTube.lsr, policy=YouTube, tag=YouTube, enabled=true
+https://rule.kelee.one/Loon/Global.lsr, policy=United States, tag=Global, enabled=true
+https://rule.kelee.one/Loon/ChinaMax.lsr, policy=DIRECT, tag=ChinaMax, enabled=true
+https://kelee.one/Tool/Loon/Lsr/LAN_SPLITTER.lsr, policy=DIRECT, tag=LAN, enabled=true
+https://kelee.one/Tool/Loon/Lsr/REGION_SPLITTER.lsr, policy=DIRECT, tag=CN REGION, enabled=true
+
+[Host]
+iosapps.itunes.apple.com = iosapps.itunes.apple.com.download.ks-cdn.com
+updates.cdn-apple.com = updates.cdn-apple.com.download.ks-cdn.com
+updates.g.aaplimg.com = updates.cdn-apple.com.download.ks-cdn.com
+
+[Rewrite]
+response if ${url} ~= /^http:\/\/paperclip\.test\/ipquality(?:\?.*)?$/ then response.body.mock("html", `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>节点 IP 自选检测</title><style>:root{color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;background:#f2f2f7;color:#1c1c1e}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:max(18px,env(safe-area-inset-top)) 14px max(34px,env(safe-area-inset-bottom));background:#f2f2f7;-webkit-font-smoothing:antialiased}button,input{font:inherit}.shell{width:min(100%,720px);margin:auto}.top{display:flex;justify-content:space-between;gap:12px;margin:4px 2px 18px}h1{margin:0;font-size:22px}.muted{color:#6e6e73;font-size:12px;line-height:1.5}.badge{padding:5px 9px;border-radius:99px;background:#e4f1ff;color:#0874dc;font-size:11px;height:max-content}.panel{overflow:hidden;margin-bottom:14px;border-radius:20px;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.045)}.session{padding:15px 16px}.session b{display:block;margin-top:4px;overflow-wrap:anywhere}.head{display:flex;align-items:center;justify-content:space-between;margin:20px 3px 9px}.head h2{margin:0;font-size:16px}.opt{display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:10px 15px;border-bottom:1px solid
+
+[Script]
+generic then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-quick.js?ver=poc12", "basic") with tag="IP 快速检测 · 基础信息", img_url="network.system", timeout=65
+generic then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-quick.js?ver=poc12", "risk") with tag="IP 快速检测 · 风险", img_url="shield.lefthalf.filled.system", timeout=65
+generic then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-quick.js?ver=poc12", "media") with tag="IP 快速检测 · 流媒体与 AI", img_url="play.tv.fill.system", timeout=65
+generic then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-test.js?ver=poc12") with tag="IP 自选检测 · 网页", img_url="safari.system", timeout=10
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/basic(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "basic") with tag="IP 检测接口 · 基础信息", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/types(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "types") with tag="IP 检测接口 · 类型属性", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/scores(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "scores") with tag="IP 检测接口 · 风险评分", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/factors(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "factors") with tag="IP 检测接口 · 风险因素", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/egress(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "egress") with tag="IP 检测接口 · 出口分流", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/bgp(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "bgp") with tag="IP 检测接口 · BGP 信息", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/bgppath(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "bgppath") with tag="IP 检测接口 · BGP 路径", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/speed(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-speed.js?ver=poc12") with tag="IP 检测接口 · 节点 HTTPS 轻量测速", timeout=20
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/inbound(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "inbound") with tag="IP 检测接口 · 入站路径", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/ping(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "ping") with tag="IP 检测接口 · 三网探针延迟", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/mtr(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "mtr") with tag="IP 检测接口 · MTR", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/stability(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "stability") with tag="IP 检测接口 · HTTPS 稳定性", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/media(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "media") with tag="IP 检测接口 · 流媒体与 AI", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/regions(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "regions") with tag="IP 检测接口 · 地区一致性", timeout=65
+request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/status(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "status") with tag="IP 检测接口 · 数据状态", timeout=65
+
+[Remote Script]
+
+[Plugin]
+https://kelee.one/Tool/Loon/Lpx/Block_HTTPDNS.lpx, pin=true, enabled=true
+https://kelee.one/Tool/Loon/Lpx/BlockAdvertisers.lpx, pin=true, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Remove_ads_by_keli.lpx, pin=true, enabled=true
+https://raw.githubusercontent.com/sub-store-org/Sub-Store/master/config/Loon.plugin, policy=故障转移, enabled=true
+https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/modules/script-hub.beta.loon.plugin, policy=故障转移, enabled=true
+https://raw.githubusercontent.com/chavyleung/scripts/master/box/rewrite/boxjs.rewrite.loon.plugin, policy=故障转移, enabled=true
+
+[MITM]
+hostname = 
+ca-p12 = 
+ca-passphrase = 
+skip-server-cert-verify = false
