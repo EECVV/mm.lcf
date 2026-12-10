@@ -1,0 +1,2 @@
+https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-test.lpx?v=poc12
+https://raw.githubusercontent.com/sooyaaabo/LoonLab/main/Config/LoonConfig_iOS.lcf
