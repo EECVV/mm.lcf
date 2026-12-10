@@ -4,6 +4,7 @@ import re
 import urllib.request
 
 URL_FILE = Path("url.txt")
+LOCAL_CONFIG_FILE = Path("config.lcf")
 OUTPUT_FILE = Path("mm.lcf")
 
 # Loon 完整配置标准区块顺序
@@ -63,9 +64,17 @@ def parse_sections(raw_text: str) -> dict[str, list[str]]:
 
         # 如果没有遇到任何 [Section] 头（纯片段），按行特征归类
         if current_section is None:
-            if re.match(r"^[A-Za-z0-9_-]+\s*=\s*(select|url-test|fallback|load-balance|ssid)\b", line, re.I):
+            if re.match(
+                r"^[A-Za-z0-9_-]+\s*=\s*(select|url-test|fallback|load-balance|ssid)\b",
+                line,
+                re.I,
+            ):
                 current_section = "Proxy Group"
-            elif re.match(r"^(DOMAIN|DOMAIN-SUFFIX|DOMAIN-KEYWORD|DOMAIN-SET|IP-CIDR|IP-CIDR6|IP-ASN|GEOIP|USER-AGENT|URL-REGEX|AND|OR|NOT|RULE-SET|DEST-PORT|SRC-PORT|SRC-IP-CIDR|PROTOCOL|FINAL)\b", line, re.I):
+            elif re.match(
+                r"^(DOMAIN|DOMAIN-SUFFIX|DOMAIN-KEYWORD|DOMAIN-SET|IP-CIDR|IP-CIDR6|IP-ASN|GEOIP|USER-AGENT|URL-REGEX|AND|OR|NOT|RULE-SET|DEST-PORT|SRC-PORT|SRC-IP-CIDR|PROTOCOL|FINAL)\b",
+                line,
+                re.I,
+            ):
                 current_section = "Rule"
             elif ".plugin" in line.lower():
                 current_section = "Plugin"
@@ -74,7 +83,7 @@ def parse_sections(raw_text: str) -> dict[str, list[str]]:
             else:
                 continue
 
-        # 清理行尾注释（注意避免误伤 URL 中的 //，仅匹配空白后的注释）
+        # 清理行尾注释（仅匹配空白后的注释，避免误伤 URL 中的 //）
         cleaned = re.sub(r"\s+(?:#|//).*$", "", line).strip()
         if cleaned:
             result[current_section].append(cleaned)
@@ -116,7 +125,7 @@ def merge_list_lines(lines: list[str]) -> list[str]:
 
 def load_urls(url_file: Path) -> list[str]:
     if not url_file.exists():
-        raise FileNotFoundError(f"未找到 {url_file}")
+        return []
     urls: list[str] = []
     for raw in url_file.read_text(encoding="utf-8").splitlines():
         s = raw.strip()
@@ -126,30 +135,49 @@ def load_urls(url_file: Path) -> list[str]:
     return urls
 
 
+def add_parsed_to_collected(
+    parsed: dict[str, list[str]], collected: dict[str, list[str]]
+) -> None:
+    for sec in SECTION_ORDER:
+        collected[sec].extend(parsed[sec])
+
+
 def main() -> None:
     urls = load_urls(URL_FILE)
     collected: dict[str, list[str]] = {name: [] for name in SECTION_ORDER}
     ok_count = 0
+    has_local = False
 
+    # 1. 先拉取并合并 url.txt 中的远程源
     for url in urls:
         try:
             text = fetch_text(url)
-            parsed = parse_sections(text)
-            for sec in SECTION_ORDER:
-                collected[sec].extend(parsed[sec])
+            add_parsed_to_collected(parse_sections(text), collected)
             ok_count += 1
             print(f"[OK] {url}")
         except Exception as exc:
             print(f"[WARN] 拉取失败 {url}: {exc}")
 
-    cst_now = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S CST")
+    # 2. 再合并根目录的 config.lcf（后合并优先级更高，可覆盖远程同名项）
+    if LOCAL_CONFIG_FILE.exists():
+        local_text = LOCAL_CONFIG_FILE.read_text(encoding="utf-8")
+        add_parsed_to_collected(parse_sections(local_text), collected)
+        has_local = True
+        print(f"[OK] 本地文件 {LOCAL_CONFIG_FILE}")
+    else:
+        print(f"[INFO] 未找到本地 {LOCAL_CONFIG_FILE}，跳过")
+
+    cst_now = datetime.now(timezone(timedelta(hours=8))).strftime(
+        "%Y-%m-%d %H:%M:%S CST"
+    )
     out_parts: list[str] = [
         "# Loon Merged Configuration (mm.lcf)",
         f"# Updated: {cst_now}",
-        f"# Sources: {ok_count}/{len(urls)}",
+        f"# Remote Sources: {ok_count}/{len(urls)} | Local config.lcf: {'yes' if has_local else 'no'}",
         "",
     ]
 
+    total_lines = 0
     for sec in SECTION_ORDER:
         raw_items = collected[sec]
         if sec in KV_OVERWRITE_SECTIONS:
@@ -157,15 +185,12 @@ def main() -> None:
         else:
             final_items = merge_list_lines(raw_items)
 
+        total_lines += len(final_items)
         out_parts.append(f"[{sec}]")
         out_parts.extend(final_items)
-        out_parts.append("")  # 区块之间留空行
+        out_parts.append("")
 
     OUTPUT_FILE.write_text("\n".join(out_parts).strip() + "\n", encoding="utf-8")
-    total_lines = sum(
-        len(merge_kv_lines(collected[s]) if s in KV_OVERWRITE_SECTIONS else merge_list_lines(collected[s]))
-        for s in SECTION_ORDER
-    )
     print(f"[DONE] 已生成 {OUTPUT_FILE}，共 {total_lines} 条配置项。")
 
 
