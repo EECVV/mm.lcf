@@ -1,4 +1,4 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import re
 import urllib.request
@@ -6,89 +6,120 @@ import urllib.request
 URL_FILE = Path("url.txt")
 OUTPUT_FILE = Path("mm.lcf")
 
-# 常见的 Loon 规则前缀
-RULE_PREFIXES = (
-    "DOMAIN,",
-    "DOMAIN-SUFFIX,",
-    "DOMAIN-KEYWORD,",
-    "DOMAIN-SET,",
-    "IP-CIDR,",
-    "IP-CIDR6,",
-    "IP-ASN,",
-    "GEOIP,",
-    "USER-AGENT,",
-    "URL-REGEX,",
-    "AND,",
-    "OR,",
-    "NOT,",
-    "RULE-SET,",
-    "DEST-PORT,",
-    "SRC-PORT,",
-    "SRC-IP-CIDR,",
-    "PROTOCOL,",
-)
+# Loon 完整配置标准区块顺序
+SECTION_ORDER = [
+    "General",
+    "Proxy",
+    "Remote Proxy",
+    "Remote Filter",
+    "Proxy Group",
+    "Proxy Chain",
+    "Rule",
+    "Remote Rule",
+    "Host",
+    "Rewrite",
+    "Script",
+    "Remote Script",
+    "Plugin",
+    "MITM",
+]
+
+# 大小写不敏感映射 -> 标准区块名
+SECTION_MAP = {name.lower(): name for name in SECTION_ORDER}
+
+# 按 key 覆盖去重的区块（等号左侧唯一）
+KV_OVERWRITE_SECTIONS = {"General", "Remote Filter", "Proxy Group", "Host", "MITM"}
 
 
-def fetch_text(url: str, timeout: int = 20) -> str:
+def fetch_text(url: str, timeout: int = 25) -> str:
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "Mozilla/5.0 (Loon-Rule-Merger)"},
+        headers={"User-Agent": "Mozilla/5.0 (Loon-Config-Merger)"},
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="replace")
 
 
-def clean_rule_line(line: str) -> str | None:
-    s = line.strip()
-    if not s or s.startswith(("#", "//", ";", "[")):
-        return None
+def parse_sections(raw_text: str) -> dict[str, list[str]]:
+    """解析完整或部分 Loon 配置，返回 {标准区块名: [有效行...]}"""
+    result: dict[str, list[str]] = {name: [] for name in SECTION_ORDER}
+    current_section: str | None = None
 
-    # 去掉行尾注释（如 " ,DIRECT // 注释" 或 " ,DIRECT # 注释"）
-    s = re.sub(r"\s+(?:#|//).*$", "", s).strip()
-    if not s:
-        return None
+    for raw_line in raw_text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
 
-    # 兼容带前缀的写法，例如 "RULE = DOMAIN-SUFFIX,example.com,PROXY"
-    if re.match(r"^(?:RULE|HOST)\s*=\s*", s, flags=re.IGNORECASE):
-        s = re.sub(r"^(?:RULE|HOST)\s*=\s*", "", s, flags=re.IGNORECASE).strip()
+        # 匹配 [Section]
+        sec_match = re.match(r"^\[([^\]]+)\]$", line)
+        if sec_match:
+            sec_key = sec_match.group(1).strip().lower()
+            current_section = SECTION_MAP.get(sec_key)
+            continue
 
-    return s
+        # 跳过文件头注释或纯注释行
+        if line.startswith(("#", "//", ";")):
+            continue
 
-
-def extract_rules(raw_text: str) -> list[str]:
-    lines = raw_text.splitlines()
-    has_sections = any(re.match(r"^\s*\[[^\]]+\]\s*$", ln) for ln in lines)
-
-    rules: list[str] = []
-    if has_sections:
-        in_rule_section = False
-        for ln in lines:
-            sec_match = re.match(r"^\s*\[([^\]]+)\]\s*$", ln)
-            if sec_match:
-                section_name = sec_match.group(1).strip().lower()
-                in_rule_section = section_name == "rule"
+        # 如果没有遇到任何 [Section] 头（纯片段），按行特征归类
+        if current_section is None:
+            if re.match(r"^[A-Za-z0-9_-]+\s*=\s*(select|url-test|fallback|load-balance|ssid)\b", line, re.I):
+                current_section = "Proxy Group"
+            elif re.match(r"^(DOMAIN|DOMAIN-SUFFIX|DOMAIN-KEYWORD|DOMAIN-SET|IP-CIDR|IP-CIDR6|IP-ASN|GEOIP|USER-AGENT|URL-REGEX|AND|OR|NOT|RULE-SET|DEST-PORT|SRC-PORT|SRC-IP-CIDR|PROTOCOL|FINAL)\b", line, re.I):
+                current_section = "Rule"
+            elif ".plugin" in line.lower():
+                current_section = "Plugin"
+            elif ".lsr" in line.lower():
+                current_section = "Remote Rule"
+            else:
                 continue
-            if in_rule_section:
-                cleaned = clean_rule_line(ln)
-                if cleaned:
-                    rules.append(cleaned)
-    else:
-        for ln in lines:
-            cleaned = clean_rule_line(ln)
-            if cleaned and (
-                cleaned.upper().startswith(RULE_PREFIXES) or "," in cleaned
-            ):
-                rules.append(cleaned)
 
-    return rules
+        # 清理行尾注释（注意避免误伤 URL 中的 //，仅匹配空白后的注释）
+        cleaned = re.sub(r"\s+(?:#|//).*$", "", line).strip()
+        if cleaned:
+            result[current_section].append(cleaned)
+
+    return result
+
+
+def merge_kv_lines(lines: list[str]) -> list[str]:
+    """等号左侧 key 去重，后者覆盖前者，保持首次出现的顺序位置"""
+    order: list[str] = []
+    kv_map: dict[str, str] = {}
+
+    for line in lines:
+        if "=" not in line:
+            if line not in kv_map:
+                order.append(line)
+                kv_map[line] = line
+            continue
+        key, val = line.split("=", 1)
+        k = key.strip()
+        formatted = f"{k} = {val.strip()}"
+        if k not in kv_map:
+            order.append(k)
+        kv_map[k] = formatted
+
+    return [kv_map[k] for k in order]
+
+
+def merge_list_lines(lines: list[str]) -> list[str]:
+    """按整行去重，保持首次出现顺序"""
+    seen: set[str] = set()
+    merged: list[str] = []
+    for line in lines:
+        if line not in seen:
+            seen.add(line)
+            merged.append(line)
+    return merged
 
 
 def load_urls(url_file: Path) -> list[str]:
     if not url_file.exists():
         raise FileNotFoundError(f"未找到 {url_file}")
     urls: list[str] = []
-    for ln in url_file.read_text(encoding="utf-8").splitlines():
-        s = ln.strip()
+    for raw in url_file.read_text(encoding="utf-8").splitlines():
+        s = raw.strip()
         if not s or s.startswith("#"):
             continue
         urls.append(s)
@@ -97,34 +128,45 @@ def load_urls(url_file: Path) -> list[str]:
 
 def main() -> None:
     urls = load_urls(URL_FILE)
-    seen: set[str] = set()
-    merged_rules: list[str] = []
-    success_count = 0
+    collected: dict[str, list[str]] = {name: [] for name in SECTION_ORDER}
+    ok_count = 0
 
     for url in urls:
         try:
-            content = fetch_text(url)
-            extracted = extract_rules(content)
-            for rule in extracted:
-                if rule not in seen:
-                    seen.add(rule)
-                    merged_rules.append(rule)
-            success_count += 1
-            print(f"[OK] {url} -> 提取 {len(extracted)} 条")
+            text = fetch_text(url)
+            parsed = parse_sections(text)
+            for sec in SECTION_ORDER:
+                collected[sec].extend(parsed[sec])
+            ok_count += 1
+            print(f"[OK] {url}")
         except Exception as exc:
             print(f"[WARN] 拉取失败 {url}: {exc}")
 
     cst_now = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S CST")
-    header = [
-        f"# Merged Loon Rules (mm.lcf)",
+    out_parts: list[str] = [
+        "# Loon Merged Configuration (mm.lcf)",
         f"# Updated: {cst_now}",
-        f"# Sources: {success_count}/{len(urls)} | Total Rules: {len(merged_rules)}",
+        f"# Sources: {ok_count}/{len(urls)}",
         "",
-        "[Rule]",
     ]
-    output_content = "\n".join(header + merged_rules) + "\n"
-    OUTPUT_FILE.write_text(output_content, encoding="utf-8")
-    print(f"[DONE] 已写入 {OUTPUT_FILE}，共 {len(merged_rules)} 条去重规则。")
+
+    for sec in SECTION_ORDER:
+        raw_items = collected[sec]
+        if sec in KV_OVERWRITE_SECTIONS:
+            final_items = merge_kv_lines(raw_items)
+        else:
+            final_items = merge_list_lines(raw_items)
+
+        out_parts.append(f"[{sec}]")
+        out_parts.extend(final_items)
+        out_parts.append("")  # 区块之间留空行
+
+    OUTPUT_FILE.write_text("\n".join(out_parts).strip() + "\n", encoding="utf-8")
+    total_lines = sum(
+        len(merge_kv_lines(collected[s]) if s in KV_OVERWRITE_SECTIONS else merge_list_lines(collected[s]))
+        for s in SECTION_ORDER
+    )
+    print(f"[DONE] 已生成 {OUTPUT_FILE}，共 {total_lines} 条配置项。")
 
 
 if __name__ == "__main__":
