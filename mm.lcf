@@ -1,6 +1,6 @@
 # Loon Merged Configuration (mm.lcf)
-# Updated: 2026-12-10 20:26:14 CST
-# Sources: 2/2
+# Updated: 2026-12-10 21:10:44 CST
+# Remote Sources: 1/1 | Local config.lcf: yes
 
 [General]
 ip-mode = v4-only
@@ -97,28 +97,8 @@ updates.cdn-apple.com = updates.cdn-apple.com.download.ks-cdn.com
 updates.g.aaplimg.com = updates.cdn-apple.com.download.ks-cdn.com
 
 [Rewrite]
-response if ${url} ~= /^http:\/\/paperclip\.test\/ipquality(?:\?.*)?$/ then response.body.mock("html", `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>节点 IP 自选检测</title><style>:root{color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;background:#f2f2f7;color:#1c1c1e}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:max(18px,env(safe-area-inset-top)) 14px max(34px,env(safe-area-inset-bottom));background:#f2f2f7;-webkit-font-smoothing:antialiased}button,input{font:inherit}.shell{width:min(100%,720px);margin:auto}.top{display:flex;justify-content:space-between;gap:12px;margin:4px 2px 18px}h1{margin:0;font-size:22px}.muted{color:#6e6e73;font-size:12px;line-height:1.5}.badge{padding:5px 9px;border-radius:99px;background:#e4f1ff;color:#0874dc;font-size:11px;height:max-content}.panel{overflow:hidden;margin-bottom:14px;border-radius:20px;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.045)}.session{padding:15px 16px}.session b{display:block;margin-top:4px;overflow-wrap:anywhere}.head{display:flex;align-items:center;justify-content:space-between;margin:20px 3px 9px}.head h2{margin:0;font-size:16px}.opt{display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:10px 15px;border-bottom:1px solid
 
 [Script]
-generic then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-quick.js?ver=poc12", "basic") with tag="IP 快速检测 · 基础信息", img_url="network.system", timeout=65
-generic then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-quick.js?ver=poc12", "risk") with tag="IP 快速检测 · 风险", img_url="shield.lefthalf.filled.system", timeout=65
-generic then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-quick.js?ver=poc12", "media") with tag="IP 快速检测 · 流媒体与 AI", img_url="play.tv.fill.system", timeout=65
-generic then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-test.js?ver=poc12") with tag="IP 自选检测 · 网页", img_url="safari.system", timeout=10
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/basic(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "basic") with tag="IP 检测接口 · 基础信息", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/types(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "types") with tag="IP 检测接口 · 类型属性", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/scores(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "scores") with tag="IP 检测接口 · 风险评分", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/factors(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "factors") with tag="IP 检测接口 · 风险因素", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/egress(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "egress") with tag="IP 检测接口 · 出口分流", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/bgp(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "bgp") with tag="IP 检测接口 · BGP 信息", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/bgppath(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "bgppath") with tag="IP 检测接口 · BGP 路径", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/speed(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-speed.js?ver=poc12") with tag="IP 检测接口 · 节点 HTTPS 轻量测速", timeout=20
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/inbound(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "inbound") with tag="IP 检测接口 · 入站路径", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/ping(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "ping") with tag="IP 检测接口 · 三网探针延迟", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/mtr(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "mtr") with tag="IP 检测接口 · MTR", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/stability(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "stability") with tag="IP 检测接口 · HTTPS 稳定性", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/media(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "media") with tag="IP 检测接口 · 流媒体与 AI", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/regions(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "regions") with tag="IP 检测接口 · 地区一致性", timeout=65
-request if ${url} ~= /^http:\/\/paperclip\.test\/ipquality\/api\/status(?:\?.*)?$/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-module.js?ver=poc12", "status") with tag="IP 检测接口 · 数据状态", timeout=65
 
 [Remote Script]
 
@@ -129,6 +109,7 @@ https://kelee.one/Tool/Loon/Lpx/Remove_ads_by_keli.lpx, pin=true, enabled=true
 https://raw.githubusercontent.com/sub-store-org/Sub-Store/master/config/Loon.plugin, policy=故障转移, enabled=true
 https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/modules/script-hub.beta.loon.plugin, policy=故障转移, enabled=true
 https://raw.githubusercontent.com/chavyleung/scripts/master/box/rewrite/boxjs.rewrite.loon.plugin, policy=故障转移, enabled=true
+https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/ipquality-web-test/ipquality-web-test.lpx, enabled=true
 
 [MITM]
 hostname = 
